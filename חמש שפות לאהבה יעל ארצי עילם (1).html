@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שאלון חמש שפות לאהבה</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            margin: 0;
+            padding: 10px;
+        }
+        .container {
+            max-width: 700px;
+            margin: 20px auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        .logo-container {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .logo-container img {
+            max-width: 100%;
+            width: 260px;
+            height: auto;
+        }
+        h1 {
+            text-align: center;
+            color: #4A154B;
+            font-size: 24px;
+            margin-top: 10px;
+        }
+        h3 {
+            text-align: center;
+            color: #631e64;
+            font-weight: normal;
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+        .instructions {
+            background-color: #f9f5f9;
+            padding: 15px;
+            border-right: 5px solid #4A154B;
+            margin-bottom: 30px;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .question-block {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #edf2f7;
+        }
+        .question-title {
+            font-weight: bold;
+            font-size: 16px;
+            color: #4A154B;
+            margin-bottom: 12px;
+        }
+        .option {
+            margin: 12px 0;
+            display: flex;
+            align-items: flex-start;
+            cursor: pointer;
+        }
+        .option input {
+            margin-left: 12px;
+            margin-top: 3px;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+        .option label {
+            cursor: pointer;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background-color: #4A154B;
+            color: white;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 40px;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #631e64;
+        }
+        #results {
+            margin-top: 35px;
+            padding: 25px;
+            background-color: #f0fff4;
+            border: 2px solid #38a169;
+            border-radius: 8px;
+            display: none;
+        }
+        .result-item {
+            font-size: 16px;
+            margin: 10px 0;
+            font-weight: bold;
+            color: #2f855a;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            font-size: 13px;
+            color: #718096;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 20px;
+            line-height: 1.6;
+        }
+        .whatsapp-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #25D366;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: bold;
+            margin-top: 5px;
+            transition: color 0.2s;
+        }
+        .whatsapp-link:hover {
+            color: #128C7E;
+        }
+        .whatsapp-link svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+        .footer a {
+            color: inherit;
+            text-decoration: none;
+        }
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        .footer-whatsapp {
+            color: #25D366 !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: bold;
+        }
+        .footer-whatsapp svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+        
+        /* כפתור שמירה ל-PDF */
+        .print-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background-color: #2f855a;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .print-btn:hover {
+            background-color: #22543d;
+        }
+        .print-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+        
+        /* עיצוב מותאם במהלך יצירת PDF מקומית */
+        .is-generating-pdf .option {
+            opacity: 0.45;
+        }
+        .is-generating-pdf .option.is-selected {
+            opacity: 1;
+            font-weight: bold;
+            color: #4A154B;
+        }
+        .is-generating-pdf #results {
+            border: 2px solid #2f855a;
+            background-color: #fff !important;
+        }
+        .is-generating-pdf .result-item {
+            color: #2f855a !important;
+        }
+        
+        /* עיצוב מותאם להדפסה ושמירה כ-PDF */
+        @media print {
+            body {
+                background-color: #fff;
+                color: #000;
+                padding: 0;
+                margin: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 0;
+                margin: 0;
+                max-width: 100%;
+            }
+            /* הסתרת כפתורים, הנחיות, קישורי וואטסאפ ופוטר */
+            .instructions,
+            button,
+            .print-btn,
+            .logo-container a,
+            .footer {
+                display: none !important;
+            }
+            .logo-container {
+                margin-bottom: 15px;
+            }
+            h1 {
+                font-size: 20px;
+                margin-top: 5px;
+            }
+            h3 {
+                margin-bottom: 15px;
+            }
+            /* עיצוב השאלות בהדפסה - הבלטת התשובה שנבחרה ועמעום האחרות */
+            .question-block {
+                page-break-inside: avoid;
+                margin-bottom: 15px;
+                padding-bottom: 10px;
+            }
+            .option {
+                opacity: 0.45;
+                margin: 8px 0;
+            }
+            .option.is-selected {
+                opacity: 1;
+                font-weight: bold;
+                color: #4A154B;
+            }
+            /* עיצוב תיבת התוצאות בהדפסה */
+            #results {
+                border: 2px solid #2f855a;
+                background-color: #fff !important;
+                page-break-inside: avoid;
+                margin-top: 20px;
+                padding: 15px;
+            }
+            .result-item {
+                color: #2f855a !important;
+            }
+            #partialWarning {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo-container">
+        <img src="data:image/png;base64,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" alt="לוגו יעל ארצי עילם">
+        <br>
+        <a href="https://wa.me/972507666333" target="_blank" class="whatsapp-link">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.907h.003c4.368 0 7.927-3.56 7.929-7.927a7.8 7.8 0 0 0-2.325-5.654M7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.69-4.86c-.202-.101-1.202-.594-1.392-.66-.19-.066-.33-.101-.468.101-.138.203-.536.66-.657.793-.12.134-.241.15-.443.05-.202-.101-.85-.313-1.619-.998-.598-.534-.1-1.006-.4-1.3c-.097-.09-.202-.218-.303-.332-.1-.115-.138-.19-.202-.327-.064-.138-.032-.258.016-.36.048-.101.468-.594.528-.696.06-.102.089-.172.133-.264.045-.09.023-.172-.011-.239-.033-.067-.328-.79-.449-1.084-.118-.286-.24-.247-.328-.252-.084-.004-.182-.004-.28-.004a.52.52 0 0 0-.374.175c-.13.142-.497.486-.497 1.182s.507 1.37.58 1.466c.072.096 1 .15 2.146.602 1.154.498 1.3.399 1.543.376.243-.024.782-.32 1.023-.742.242-.421.242-.782.17-.86-.072-.077-.265-.11-.468-.21"/></svg>
+            <span>שלחו הודעה בוואטסאפ</span>
+        </a>
+    </div>
+
+    <h1>חמש שפות לאהבה - שאלון אינטראקטיבי</h1>
+    <h3>העולם של יה-יה | יעל ארצי עילם</h3>
+    
+    <div class="instructions">
+        <strong>כללים מקדימים למילוי השאלון:</strong><br>
+        מבין שתי ההצהרות בכל שאלה, סמנו את ההצהרה האחת שהכי מאפיינת ומתאימה לכם.<br>
+        בסיום, לחצו על הכפתור בתחתית העמוד כדי לקבל את סיכום התוצאות המלא מייד!
+    </div>
+
+    <form id="quizForm">
+        <!-- שאלה 1 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 1</div>
+            <div class="option">
+                <input type="radio" name="q1" value="א" id="q1א">
+                <label for="q1א"><strong>א.</strong> ההודעות המתוקות שבן הזוג/בת הזוג כותב/ת לי גורמות לי להרגיש טוב.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q1" value="ה" id="q1ה">
+                <label for="q1ה"><strong>ה.</strong> אני אוהב/ת את החיבוקים של בן/בת הזוג שלי.</label>
+            </div>
+        </div>
+        <!-- שאלה 2 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 2</div>
+            <div class="option">
+                <input type="radio" name="q2" value="ב" id="q2ב">
+                <label for="q2ב"><strong>ב.</strong> אני אוהב/ת להיות לבד עם בן/בת זוגי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q2" value="ד" id="q2ד">
+                <label for="q2ד"><strong>ד.</strong> אני מרגיש/ה אהוב/ה שבן/בת זוגי רוחץ/ת את המכונית שלי.</label>
+            </div>
+        </div>
+        <!-- שאלה 3 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 3</div>
+            <div class="option">
+                <input type="radio" name="q3" value="ג" id="q3ג">
+                <label for="q3ג"><strong>ג.</strong> כשאני מקבל/ת מתנות מיוחדות מבן/בת זוגי זה עושה אותי מאושר/ת.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q3" value="ב" id="q3ב">
+                <label for="q3ב"><strong>ב.</strong> אני נהנה/ית מטיולים ארוכים עם בן/בת זוגי.</label>
+            </div>
+        </div>
+        <!-- שאלה 4 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 4</div>
+            <div class="option">
+                <input type="radio" name="q4" value="ד" id="q4ד">
+                <label for="q4ד"><strong>ד.</strong> אני מרגיש/ה אהוב/ה כשבן/בת זוגי עוזר/ת לי עם הכביסה.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q4" value="ה" id="q4ה">
+                <label for="q4ה"><strong>ה.</strong> אני אוהב/ת שבן/בת זוגי נוגע/ת בי.</label>
+            </div>
+        </div>
+        <!-- שאלה 5 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 5</div>
+            <div class="option">
+                <input type="radio" name="q5" value="ה" id="q5ה">
+                <label for="q5ה"><strong>ה.</strong> אני מרגיש/ה אהוב/ה שבן/בת זוגי מניח/ה את זרועותיו/יה סביבי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q5" value="ג" id="q5ג">
+                <label for="q5ג"><strong>ג.</strong> אני יודע/ת שבן/בת זוגי אוהב/ת אותי משום שהוא/היא מפתיע/ה אותי עם מתנות.</label>
+            </div>
+        </div>
+        <!-- שאלה 6 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 6</div>
+            <div class="option">
+                <input type="radio" name="q6" value="ב" id="q6ב">
+                <label for="q6ב"><strong>ב.</strong> אני הכי אוהב/ת ללכת לכל מקום עם בן/בת זוגי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q6" value="ה" id="q6ה">
+                <label for="q6ה"><strong>ה.</strong> אני אוהב/ת להחזיק ידיים עם בן/בת זוגי.</label>
+            </div>
+        </div>
+        <!-- שאלה 7 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 7</div>
+            <div class="option">
+                <input type="radio" name="q7" value="ג" id="q7ג">
+                <label for="q7ג"><strong>ג.</strong> אני מעריכ/ה את המתנות שבן/בת זוגי נותן/ת לי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q7" value="א" id="q7א">
+                <label for="q7א"><strong>א.</strong> אני אוהב/ת לשמוע את בן/בת זוגי אומר/ת לי שהוא/היא אוהב/ת אותי.</label>
+            </div>
+        </div>
+        <!-- שאלה 8 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 8</div>
+            <div class="option">
+                <input type="radio" name="q8" value="ה" id="q8ה">
+                <label for="q8ה"><strong>ה.</strong> אני אוהב/ת שבן/בת זוגי יושב/ת קרוב/ה אליי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q8" value="א" id="q8א">
+                <label for="q8א"><strong>א.</strong> בן/בת זוגי אומר/ת לי שאני נראה/ית טוב ואני אוהב/ת לשמוע את זה.</label>
+            </div>
+        </div>
+        <!-- שאלה 9 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 9</div>
+            <div class="option">
+                <input type="radio" name="q9" value="ב" id="q9ב">
+                <label for="q9ב"><strong>ב.</strong> לבלות זמן עם בן/בת זוגי גורם לי להיות מאושר/ת.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q9" value="ג" id="q9ג">
+                <label for="q9ג"><strong>ג.</strong> אפילו המתנה הקטנה ביותר שבן/בת זוגי נותן/ת לי חשובה לי.</label>
+            </div>
+        </div>
+        <!-- שאלה 10 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 10</div>
+            <div class="option">
+                <input type="radio" name="q10" value="א" id="q10א">
+                <label for="q10א"><strong>א.</strong> אני מרגיש/ה אהוב/ה שבן/בת זוגי אומר/ת לי שהוא/היא גאה בי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q10" value="ד" id="q10ד">
+                <label for="q10ד"><strong>ד.</strong> כשבן/בת זוגי עוזר/ת לי לנקות אחרי ארוחה אני יודע/ת שהוא/היא אוהב/ת אותי.</label>
+            </div>
+        </div>
+        <!-- שאלה 11 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 11</div>
+            <div class="option">
+                <input type="radio" name="q11" value="ב" id="q11ב">
+                <label for="q11ב"><strong>ב.</strong> לא משנה לי מה אנחנו עושים אני אוהב/ת לעשות דברים עם בן/בת זוגי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q11" value="א" id="q11א">
+                <label for="q11א"><strong>א.</strong> ההערות התומכות שבן/בת זוגי אומר/ת לי גורמות לי להרגיש טוב.</label>
+            </div>
+        </div>
+        <!-- שאלה 12 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 12</div>
+            <div class="option">
+                <input type="radio" name="q12" value="ד" id="q12ד">
+                <label for="q12ד"><strong>ד.</strong> לדברים הקטנים שבן/בת זוגי עושה למעני יש חשיבות גדולה יותר מהדברים שהוא/היא אומר/ת.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q12" value="ה" id="q12ה">
+                <label for="q12ה"><strong>ה.</strong> אני אוהב/ת לחבק את בן/בת זוגי.</label>
+            </div>
+        </div>
+        <!-- שאלה 13 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 13</div>
+            <div class="option">
+                <input type="radio" name="q13" value="א" id="q13א">
+                <label for="q13א"><strong>א.</strong> לדברים שבן/בת זוגי אומר/ת לי יש חשיבות רבה בעיני.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q13" value="ג" id="q13ג">
+                <label for="q13ג"><strong>ג.</strong> בן/בת זוגי נותן/ת לי מתנות שמוצאות חן בעיני ויש לכך חשיבות רבה בעיני.</label>
+            </div>
+        </div>
+        <!-- שאלה 14 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 14</div>
+            <div class="option">
+                <input type="radio" name="q14" value="ב" id="q14ב">
+                <label for="q14ב"><strong>ב.</strong> כשאני ליד בן/בת זוגי זה גורם לי להרגיש טוב.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q14" value="ה" id="q14ה">
+                <label for="q14ה"><strong>ה.</strong> אני אוהב/ת שבן/בת זוגי מעסה את גבי.</label>
+            </div>
+        </div>
+        <!-- שאלה 15 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 15</div>
+            <div class="option">
+                <input type="radio" name="q15" value="א" id="q15א">
+                <label for="q15א"><strong>א.</strong> תגובות בן/בת זוגי להישגים שלי כל כך מעודדות.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q15" value="ד" id="q15ד">
+                <label for="q15ד"><strong>ד.</strong> כשבן/בת זוגי עוזר/ת לי לעשות משהו שהוא/היא שונא/ת יש לכך חשיבות ומשמעות רבה בעיני.</label>
+            </div>
+        </div>
+        <!-- שאלה 16 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 16</div>
+            <div class="option">
+                <input type="radio" name="q16" value="ה" id="q16ה">
+                <label for="q16ה"><strong>ה.</strong> לעולם אינני מתעייפ/ת מנשיקות של בן/בת זוגי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q16" value="ב" id="q16ב">
+                <label for="q16ב"><strong>ב.</strong> אני אוהב/ת את העובדה שבן/בת זוגי מגלה עניין אמיתי בדברים שאני אוהב/ת לעשות.</label>
+            </div>
+        </div>
+        <!-- שאלה 17 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 17</div>
+            <div class="option">
+                <input type="radio" name="q17" value="ד" id="q17ד">
+                <label for="q17ד"><strong>ד.</strong> אני יכול/ה לסמוך על בן/בת זוגי שיעזור לי עם משימות שונות.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q17" value="ג" id="q17ג">
+                <label for="q17ג"><strong>ג.</strong> אני עדיין מתרגש/ת ומתלהב/ת כשאני פותח/ת מתנה שבן/בת זוגי נותן/ה לי.</label>
+            </div>
+        </div>
+        <!-- שאלה 18 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 18</div>
+            <div class="option">
+                <input type="radio" name="q18" value="א" id="q18א">
+                <label for="q18א"><strong>א.</strong> אני אוהב/ת שבן/בת זוגי מחמיא/ה לי עם ההופעה החיצונית שלי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q18" value="ב" id="q18ב">
+                <label for="q18ב"><strong>ב.</strong> אני אוהב/ת שבן/בת זוגי מקשיב/ה לי ומכבד/ת את דעותיי.</label>
+            </div>
+        </div>
+        <!-- שאלה 19 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 19</div>
+            <div class="option">
+                <input type="radio" name="q19" value="ה" id="q19ה">
+                <label for="q19ה"><strong>ה.</strong> אני לא יכול/ה להתאפק, אני נוגע/ת בבן/בת זוגי בכל פעם שהוא/היא קרוב/ה אליי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q19" value="ד" id="q19ד">
+                <label for="q19ד"><strong>ד.</strong> לפעמים בן/בת זוגי עושה סידורים בשבילי ואני מעריכ/ה זאת.</label>
+            </div>
+        </div>
+        <!-- שאלה 20 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 20</div>
+            <div class="option">
+                <input type="radio" name="q20" value="ד" id="q20ד">
+                <label for="q20ד"><strong>ד.</strong> בן/בת זוגי ראוי לפרס על כל הדברים שהוא/היא עושה כדי לעזור לי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q20" value="ג" id="q20ג">
+                <label for="q20ג"><strong>ג.</strong> לפעמים אני נדהמ/ת כשאני רואה כמה מחשבה בן/בת זוגי משקיע/ה במתנות שהוא/היא קונה לי.</label>
+            </div>
+        </div>
+        <!-- שאלה 21 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 21</div>
+            <div class="option">
+                <input type="radio" name="q21" value="ב" id="q21ב">
+                <label for="q21ב"><strong>ב.</strong> אני אוהב/ת לקבל את מלוא תשומת הלב מבן/בת זוגי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q21" value="ד" id="q21ד">
+                <label for="q21ד"><strong>ד.</strong> אני אוהב/ת שבן/בת זוגי עוזר/ת לי לנקות את הבית.</label>
+            </div>
+        </div>
+        <!-- שאלה 22 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 22</div>
+            <div class="option">
+                <input type="radio" name="q22" value="ג" id="q22ג">
+                <label for="q22ג"><strong>ג.</strong> אני מחכה ליום ההולדת שלי מפני שאני רוצה לראות איזה מתנה הוא/היא יתן/תתן לי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q22" value="א" id="q22א">
+                <label for="q22א"><strong>א.</strong> אני לעולם לא מתעייפ/ת ולא נמאס לי לשמוע את בן/בת זוגי אומר לי כמה אני חשוב/ה לו.</label>
+            </div>
+        </div>
+        <!-- שאלה 23 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 23</div>
+            <div class="option">
+                <input type="radio" name="q23" value="ג" id="q23ג">
+                <label for="q23ג"><strong>ג.</strong> בן/בת זוגי מראה לי את אהבתו/ה בכך שהוא/היא נותן/ת לי מתנות.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q23" value="ד" id="q23ד">
+                <label for="q23ד"><strong>ד.</strong> בן/בת זוגי מראה לי את אהבתו/ה בכך שהוא/היא עוזר/ת לי מבלי שאני מבקש/ת ממנו/ה.</label>
+            </div>
+        </div>
+        <!-- שאלה 24 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 24</div>
+            <div class="option">
+                <input type="radio" name="q24" value="ב" id="q24ב">
+                <label for="q24ב"><strong>ב.</strong> בן/בת זוגי לא מפריע/ה לי כשאני מדבר/ת וזה מוצא חן בעיניי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q24" value="ג" id="q24ג">
+                <label for="q24ג"><strong>ג.</strong> אני לעולם לא מתעייפ/ת ולא נמאס לי לקבל מתנות מבן/בת זוגי.</label>
+            </div>
+        </div>
+        <!-- שאלה 25 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 25</div>
+            <div class="option">
+                <input type="radio" name="q25" value="ד" id="q25ד">
+                <label for="q25ד"><strong>ד.</strong> כשאני עייפ/ה בן/בת זוגי שואל /ת אותי איך הוא/היא יכול/ה לעזור לי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q25" value="ב" id="q25ב">
+                <label for="q25ב"><strong>ב.</strong> זה לא משנה לאן אנחנו הולכים אני פשוט אוהב/ת להתלוות לבן/לבת זוגי.</label>
+            </div>
+        </div>
+        <!-- שאלה 26 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 26</div>
+            <div class="option">
+                <input type="radio" name="q26" value="ה" id="q26ה">
+                <label for="q26ה"><strong>ה.</strong> אני אוהב/ת להתחבק ולהתגפף עם בן/בת זוגי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q26" value="ג" id="q26ג">
+                <label for="q26ג"><strong>ג.</strong> אני אוהב/ת מתנות שבן/בת זוגי נותן/ת לי בהפתעה.</label>
+            </div>
+        </div>
+        <!-- שאלה 27 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 27</div>
+            <div class="option">
+                <input type="radio" name="q27" value="א" id="q27א">
+                <label for="q27א"><strong>א.</strong> המילים המעודדות של בן/בת זוגי מעניקות לי ביטחון.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q27" value="ב" id="q27ב">
+                <label for="q27ב"><strong>ב.</strong> אני אוהב/ת לראות סרטים יחד עם בן/בת זוגי.</label>
+            </div>
+        </div>
+        <!-- שאלה 28 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 28</div>
+            <div class="option">
+                <input type="radio" name="q28" value="ג" id="q28ג">
+                <label for="q28ג"><strong>ג.</strong> אני לא יכול/ה לבקש מתנות טובות מאלה שבן/בת זוגי מביא/ה לי.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q28" value="ה" id="q28ה">
+                <label for="q28ה"><strong>ה.</strong> אני אוהב/ת את זה שבן/בת זוגי לא יכול/ה להוריד ממני את הידיים שלו/שלה.</label>
+            </div>
+        </div>
+        <!-- שאלה 29 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 29</div>
+            <div class="option">
+                <input type="radio" name="q29" value="ד" id="q29ד">
+                <label for="q29ד"><strong>ד.</strong> כשבן/בת זוגי עסוק/ה ולמרות זאת הוא/היא עוזר/ת לי אני מייחס/ת לכך חשיבות רבה.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q29" value="א" id="q29א">
+                <label for="q29א"><strong>א.</strong> כשבן/בת זוגי עסוק/ה אומר/ת לי שהוא/היא מעריך/ה אותי זה גורם לי להרגיש טוב באמת.</label>
+            </div>
+        </div>
+        <!-- שאלה 30 -->
+        <div class="question-block">
+            <div class="question-title">שאלה 30</div>
+            <div class="option">
+                <input type="radio" name="q30" value="ה" id="q30ה">
+                <label for="q30ה"><strong>ה.</strong> אני אוהב/ת לחבק ולנשק את בן/בת זוגי אחרי שלא התראינו.</label>
+            </div>
+            <div class="option">
+                <input type="radio" name="q30" value="א" id="q30א">
+                <label for="q30א"><strong>א.</strong> אני אוהב/ת לשמוע את בן/בת זוגי שהוא/היא אומר/ת לי שהוא/היא התגעגע/ה אליי.</label>
+            </div>
+        </div>
+        <button type="button" onclick="calculateResults()">לחצו כאן לחישוב התוצאות אוטומטית</button>
+    </form>
+
+    <div id="results">
+        <h2 style="color: #276749; text-align: center; margin-top: 0;">תוצאות השאלון שלכם:</h2>
+        <div id="partialWarning" style="color: #9b2c2c; background-color: #fff5f5; border: 1px solid #fed7d7; padding: 12px; border-radius: 6px; margin-bottom: 15px; display: none; font-size: 14px; text-align: center; line-height: 1.5;">
+            ⚠️ שימו לב: עניתם רק על <strong><span id="answeredCount">0</span></strong> מתוך 30 שאלות. 
+            מומלץ לענות על כל השאלות לקבלת תוצאה מדויקת ומלאה.
+        </div>
+        <div class="result-item" id="resA">מילים בונות ומחזקות (א): 0 נקודות</div>
+        <div class="result-item" id="resB">זמן איכות (ב): 0 נקודות</div>
+        <div class="result-item" id="resC">קבלת מתנות (ג): 0 נקודות</div>
+        <div class="result-item" id="resD">שירות ועזרה (ד): 0 נקודות</div>
+        <div class="result-item" id="resE">מגע גופני (ה): 0 נקודות</div>
+        <br>
+        <h3 id="topLanguage" style="text-align: right; color: #22543d; font-size: 18px; font-weight: bold; margin: 10px 0 10px 0;">שפת האהבה העיקרית שלכם היא: </h3>
+        <div id="languageExplanation" style="background-color: #ffffff; border-right: 4px solid #4A154B; padding: 15px; border-radius: 6px; margin-top: 15px; display: none; box-shadow: inset 0 1px 3px rgba(0,0,0,0.02); text-align: right;"></div>
+        
+        <button type="button" class="print-btn" onclick="downloadPDF()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+            שמירת סיכום ותוצאות כקובץ PDF
+        </button>
+    </div>
+
+    <div class="footer">
+        יעל ארצי עילם - אימון וקידום<br>
+        טלפון: <a href="tel:050-7666333">050-7666333</a> | <a href="https://wa.me/972507666333" target="_blank" class="footer-whatsapp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.907h.003c4.368 0 7.927-3.56 7.929-7.927a7.8 7.8 0 0 0-2.325-5.654M7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.69-4.86c-.202-.101-1.202-.594-1.392-.66-.19-.066-.33-.101-.468.101-.138.203-.536.66-.657.793-.12.134-.241.15-.443.05-.202-.101-.85-.313-1.619-.998-.598-.534-.1-1.006-.4-1.3c-.097-.09-.202-.218-.303-.332-.1-.115-.138-.19-.202-.327-.064-.138-.032-.258.016-.36.048-.101.468-.594.528-.696.06-.102.089-.172.133-.264.045-.09.023-.172-.011-.239-.033-.067-.328-.79-.449-1.084-.118-.286-.24-.247-.328-.252-.084-.004-.182-.004-.28-.004a.52.52 0 0 0-.374.175c-.13.142-.497.486-.497 1.182s.507 1.37.58 1.466c.072.096 1 .15 2.146.602 1.154.498 1.3.399 1.543.376.243-.024.782-.32 1.023-.742.242-.421.242-.782.17-.86-.072-.077-.265-.11-.468-.21"/></svg>שלחו הודעה בוואטסאפ</a>
+    </div>
+</div>
+
+<script>
+function calculateResults() {
+    const counts = { 'א': 0, 'ב': 0, 'ג': 0, 'ד': 0, 'ה': 0 };
+    const form = document.getElementById('quizForm');
+    const formData = new FormData(form);
+    
+    // איפוס מחלקות עיצוב של תשובות מסומנות קודמות
+    document.querySelectorAll('.option').forEach(el => {
+        el.classList.remove('is-selected');
+    });
+    
+    let totalAnswered = 0;
+    for (let [name, value] of formData.entries()) {
+        if (counts[value] !== undefined) {
+            counts[value]++;
+            totalAnswered++;
+            
+            // הבלטת התשובה שנבחרה
+            const selectedInput = form.querySelector(`input[name="${name}"][value="${value}"]`);
+            if (selectedInput) {
+                selectedInput.closest('.option').classList.add('is-selected');
+            }
+        }
+    }
+    
+    if (totalAnswered === 0) {
+        alert("אנא ענו על לפחות שאלה אחת כדי שנוכל לחשב את התוצאות.");
+        return;
+    }
+
+    const warningEl = document.getElementById('partialWarning');
+    if (totalAnswered < 30) {
+        document.getElementById('answeredCount').innerText = totalAnswered;
+        warningEl.style.display = 'block';
+    } else {
+        warningEl.style.display = 'none';
+    }
+
+    document.getElementById('resA').innerText = "מילים בונות ומחזקות (א): " + counts['א'] + " נקודות";
+    document.getElementById('resB').innerText = "זמן איכות (ב): " + counts['ב'] + " נקודות";
+    document.getElementById('resC').innerText = "קבלת מתנות (ג): " + counts['ג'] + " נקודות";
+    document.getElementById('resD').innerText = "שירות ועזרה (ד): " + counts['ד'] + " נקודות";
+    document.getElementById('resE').innerText = "מגע גופני (ה): " + counts['ה'] + " נקודות";
+
+    let maxScore = -1;
+    let topKeys = [];
+    const names = {
+        'א': 'מילים בונות ומחזקות',
+        'ב': 'זמן איכות',
+        'ג': 'קבלת מתנות',
+        'ד': 'שירות ועזרה',
+        'ה': 'מגע גופני'
+    };
+
+    const explanations = {
+        'א': '<strong>מילים מחזקות (Words of Affirmation):</strong> אהבה המובעת דרך מחמאות, מילות עידוד, הוקרת תודה ואמירת "אני אוהב/ת אותך". עבור אנשים שזו שפתם, מילים הן הדלק הרגשי שלהם. הם חשים אהובים ומוערכים כשהם שומעים מחמאות.',
+        'ב': '<strong>זמן איכות (Quality Time):</strong> התמקדות מוחלטת ללא הסחות דעת (כמו טלפונים). הדגש הוא על קשב מלא, שיחות עומק או פעילויות משותפות.',
+        'ג': '<strong>קבלת מתנות (Receiving Gifts):</strong> מתן מתנות הוא סמל ויזואלי לאהבה ולהשקעה. לא מדובר בחומרנות, אלא במחשבה ובמאמץ שהוקדשו כדי לשמח.',
+        'ד': '<strong>מעשי שירות (Acts of Service):</strong> עשייה אקטיבית למען האדם השני (כמו בישול, עזרה במטלות הבית או סידורים). המעשים האלו נועדו להוריד עומס ולהקל על בן/בת הזוג.',
+        'ה': '<strong>מגע גופני (Physical Touch):</strong> ביטוי אהבה פיזי. עבור אנשים אלו, חיבוקים, נשיקות, אחיזת ידיים ומגע ספונטני הם הדרך המרכזית להרגיש ביטחון, קרבה ואהבה.'
+    };
+
+    for (let key in counts) {
+        if (counts[key] > maxScore) {
+            maxScore = counts[key];
+            topKeys = [key];
+        } else if (counts[key] === maxScore && maxScore > 0) {
+            topKeys.push(key);
+        }
+    }
+
+    let mainLanguage = topKeys.map(k => names[k]).join(" וגם ");
+    document.getElementById('topLanguage').innerText = "שפת האהבה העיקרית שלכם היא: " + mainLanguage + " (" + maxScore + " נקודות)";
+
+    let explanationHTML = "";
+    if (maxScore > 0) {
+        topKeys.forEach(k => {
+            explanationHTML += "<div style='margin-bottom: 12px; font-size: 15px; line-height: 1.6; color: #2d3748; text-align: right;'>" + explanations[k] + "</div>";
+        });
+    }
+    const explanationEl = document.getElementById('languageExplanation');
+    explanationEl.innerHTML = explanationHTML;
+    explanationEl.style.display = explanationHTML ? 'block' : 'none';
+
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+}
+
+function downloadPDF() {
+    const element = document.querySelector('.container');
+    
+    // הוספת מחלקה להתאמת עיצוב ה-PDF
+    element.classList.add('is-generating-pdf');
+    
+    // הסתרת אלמנטים זמנית
+    const instructions = document.querySelector('.instructions');
+    const formBtn = document.querySelector('#quizForm button');
+    const printBtn = document.querySelector('.print-btn');
+    const logoLink = document.querySelector('.logo-container a');
+    const footer = document.querySelector('.footer');
+    const partialWarning = document.getElementById('partialWarning');
+    
+    if (instructions) instructions.style.display = 'none';
+    if (formBtn) formBtn.style.display = 'none';
+    if (printBtn) printBtn.style.display = 'none';
+    if (logoLink) logoLink.style.display = 'none';
+    if (footer) footer.style.display = 'none';
+    if (partialWarning) partialWarning.style.display = 'none';
+    
+    const opt = {
+        margin:       [10, 10, 10, 10], // מרווחים במ"מ
+        filename:     'love_languages_results.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { 
+            scale: 2, 
+            useCORS: true, 
+            letterRendering: true,
+            scrollY: 0
+        },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    
+    html2pdf().set(opt).from(element).save().then(() => {
+        // הסרת מחלקת עיצוב ה-PDF
+        element.classList.remove('is-generating-pdf');
+        
+        // החזרת האלמנטים לתצוגה רגילה
+        if (instructions) instructions.style.display = 'block';
+        if (formBtn) formBtn.style.display = 'block';
+        if (printBtn) printBtn.style.display = 'inline-flex';
+        if (logoLink) logoLink.style.display = 'inline-flex';
+        if (footer) footer.style.display = 'block';
+        
+        const totalAnswered = document.querySelectorAll('.option.is-selected').length;
+        if (partialWarning && totalAnswered < 30 && totalAnswered > 0) {
+            partialWarning.style.display = 'block';
+        }
+    }).catch(err => {
+        console.error('Error generating PDF:', err);
+        // הסרת מחלקת עיצוב בכל מקרה של שגיאה כדי להחזיר תצוגה תקינה
+        element.classList.remove('is-generating-pdf');
+        if (instructions) instructions.style.display = 'block';
+        if (formBtn) formBtn.style.display = 'block';
+        if (printBtn) printBtn.style.display = 'inline-flex';
+        if (logoLink) logoLink.style.display = 'inline-flex';
+        if (footer) footer.style.display = 'block';
+    });
+}
+</script>
+
+</body>
+</html>
